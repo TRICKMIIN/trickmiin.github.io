@@ -38,7 +38,7 @@ import { profile, stats } from '../data/site.js';
 
         <div class="stats">
           {stats.map((s) => (
-            <div class="stat reveal"><b data-count={s.n}>0</b><span>{s.label}</span></div>
+            <a class="stat reveal" href={s.href}><b data-count={s.n}>0</b><span>{s.label}</span></a>
           ))}
         </div>
       </div>

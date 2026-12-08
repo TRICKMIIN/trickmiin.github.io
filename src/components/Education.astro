@@ -10,7 +10,7 @@ import { education } from '../data/site.js';
 
     <div class="edu-grid">
       {education.map((e) => (
-        <div class="edu-card reveal">
+        <div class="edu-card reveal" id={e.id}>
           <span class="flag">{e.flag}</span>
           <div class="yr">{e.year}</div>
           <h3>{e.title}</h3>

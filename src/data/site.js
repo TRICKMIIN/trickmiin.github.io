@@ -33,10 +33,10 @@ export const profile = {
 };
 
 export const stats = [
-  { n: 13, label: 'Certificaciones Cisco/UAndes/CertiProf' },
-  { n: 9, label: 'Módulos Microsoft Azure AI' },
-  { n: 2, label: 'Títulos en Redes' },
-  { n: 1, label: 'Máster en curso' },
+  { n: 13, label: 'Certificaciones Cisco/UAndes/CertiProf', href: '#certs' },
+  { n: 9, label: 'Módulos Microsoft Azure AI', href: '#ms-learn' },
+  { n: 2, label: 'Títulos en Redes', href: '#education' },
+  { n: 1, label: 'Máster en curso', href: '#edu-master' },
 ];
 
 export const about = {
@@ -136,6 +136,7 @@ export const softSkills = [
 
 export const education = [
   {
+    id: 'edu-master',
     flag: '🇪🇸 España',
     year: '2027 · en curso',
     title: 'Máster Universitario en Ciberseguridad',
@@ -168,12 +169,12 @@ export const ciscoBadges = [
 ];
 
 // Certificaciones profesionales CertiProf (IA)
-// Si tienes el enlace de verificación (Credly / CertiProf), pégalo en `url`.
+// Enlaces públicos de verificación en BadgeClaimed.
 export const certiprofBadges = [
-  { title: 'AI Governance Professional Certification', code: 'AIGPC™', img: '/img/certiprof/ai-governance-aigpc.png', url: '' },
-  { title: 'AI Agent Manager Professional Certification', code: 'AIAM™', img: '/img/certiprof/ai-agent-manager-aiam.png', url: '' },
-  { title: 'AI Sales Professional Certification', code: 'AISPC™', img: '/img/certiprof/ai-sales-aispc.png', url: '' },
-  { title: 'Lifelong Learning 2026', code: 'LLL™', img: '/img/certiprof/lifelong-learning-2026.png', url: '' },
+  { title: 'AI Governance Professional Certification', code: 'AIGPC™', img: '/img/certiprof/ai-governance-aigpc.png', url: 'https://badgeclaimed.com/app/badges/12f54d17-4824-4599-9be2-bb23a4ed7208' },
+  { title: 'AI Agent Manager Professional Certification', code: 'AIAM™', img: '/img/certiprof/ai-agent-manager-aiam.png', url: 'https://badgeclaimed.com/app/badges/43640313-d2e5-4e16-92c9-febc5bec5f05' },
+  { title: 'AI Sales Professional Certification', code: 'AISPC™', img: '/img/certiprof/ai-sales-aispc.png', url: 'https://badgeclaimed.com/app/badges/fa7b2eef-f2a4-43c4-ad52-d5baed8c1662' },
+  { title: 'Lifelong Learning 2026', code: 'LLL™', img: '/img/certiprof/lifelong-learning-2026.png', url: 'https://badgeclaimed.com/app/badges/530a7589-6fe4-4af5-a7e1-3bb5c19cfb31' },
 ];
 
 // Certificados de Ciberseguridad (Coursera · U. de los Andes)

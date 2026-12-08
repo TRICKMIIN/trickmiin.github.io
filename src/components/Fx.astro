@@ -1,10 +1,9 @@
 ---
 // Efectos visuales: red de nodos de fondo, barra de progreso,
-// brillo que sigue al cursor, glitch, nav activa y aparición escalonada.
+// glitch, nav activa y aparición escalonada.
 ---
 <canvas id="netfx" aria-hidden="true"></canvas>
 <div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
-<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
 <script>
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +19,9 @@
     let nodes: N[] = [];
     const packets: { a: N; b: N; t: number }[] = [];
     const mouse = { x: -9999, y: -9999 };
-    const colors = ['0,255,156', '53,224,255', '160,107,255'];
+    const css = getComputedStyle(document.documentElement);
+    const v = (n: string) => css.getPropertyValue(n).trim().replace(/\s+/g, '');
+    const colors = [v('--neon-rgb'), v('--cyan-rgb'), v('--violet-rgb')];
 
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight;
@@ -64,7 +65,7 @@
           const b = nodes[j];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < LINK) {
-            ctx.strokeStyle = `rgba(0,255,156,${(1 - d / LINK) * 0.16})`;
+            ctx.strokeStyle = `rgba(${colors[0]},${(1 - d / LINK) * 0.16})`;
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
             if (packets.length < 6 && Math.random() < 0.0006) packets.push({ a, b, t: 0 });
@@ -72,7 +73,7 @@
         }
         const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
         if (md < 180) {
-          ctx.strokeStyle = `rgba(53,224,255,${(1 - md / 180) * 0.35})`;
+          ctx.strokeStyle = `rgba(${colors[1]},${(1 - md / 180) * 0.35})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
       }
@@ -86,8 +87,8 @@
         p.t += 0.012;
         if (p.t >= 1) { packets.splice(k, 1); continue; }
         const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
-        ctx.fillStyle = 'rgba(53,224,255,.95)';
-        ctx.shadowColor = 'rgba(53,224,255,.9)'; ctx.shadowBlur = 10;
+        ctx.fillStyle = `rgba(${colors[1]},.95)`;
+        ctx.shadowColor = `rgba(${colors[1]},.9)`; ctx.shadowBlur = 10;
         ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
       }
@@ -104,24 +105,6 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-
-  /* ---------- Brillo que sigue al cursor (fondo + tarjetas) ---------- */
-  const glow = document.getElementById('cursorGlow');
-  if (finePointer && !reduce && glow) {
-    window.addEventListener('pointermove', (e) => {
-      glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      glow.style.opacity = '1';
-    });
-  }
-  const spotSel = '.badge, .cert, .edu-card, .skill-card, .fact, .stat, .id-card, .ms, .term';
-  document.querySelectorAll<HTMLElement>(spotSel).forEach((el) => {
-    el.classList.add('spot');
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-  });
 
   /* ---------- Inclinación 3D suave en insignias ---------- */
   if (finePointer && !reduce) {
@@ -157,6 +140,19 @@
     setInterval(fire, 7000);
     grad.addEventListener('pointerenter', fire);
   }
+
+  /* ---------- Recuadros de estadísticas: resaltar destino ---------- */
+  document.querySelectorAll<HTMLAnchorElement>('a.stat').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = a.getAttribute('href')?.slice(1);
+      const t = id && document.getElementById(id);
+      if (!t) return;
+      const target = t.tagName === 'SECTION' ? t.querySelector('.sec-head') || t : t;
+      setTimeout(() => {
+        target.classList.remove('flash'); void (target as HTMLElement).offsetWidth; target.classList.add('flash');
+      }, 500);
+    });
+  });
 
   /* ---------- Sección activa en el menú ---------- */
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#navLinks a'));
