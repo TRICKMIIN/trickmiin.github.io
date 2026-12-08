@@ -33,7 +33,7 @@ export const profile = {
 };
 
 export const stats = [
-  { n: 9, label: 'Certificaciones Cisco/UAndes' },
+  { n: 13, label: 'Certificaciones Cisco/UAndes/CertiProf' },
   { n: 9, label: 'Módulos Microsoft Azure AI' },
   { n: 2, label: 'Títulos en Redes' },
   { n: 1, label: 'Máster en curso' },
@@ -41,7 +41,7 @@ export const stats = [
 
 export const about = {
   paragraphs: [
-    'Soy <b>Ingeniero en Conectividad y Redes</b> con sólida experiencia en soporte técnico y administración de infraestructura tecnológica, adquirida en mi desempeño en <b>ALDARIS</b>.',
+    'Soy <b>Ingeniero en Conectividad y Redes</b> con experiencia en soporte técnico, administración de infraestructura tecnológica y gestión integral de áreas de TI. Me he desempeñado como <b>Encargado de TI en SKYNETCOM</b>, liderando la operación tecnológica de la empresa, y anteriormente como Ingeniero en Conectividad y Redes en <b>ALDARIS</b>.',
     'Cuento con conocimientos en gestión de sistemas, redes y plataformas tecnológicas, destacando por un enfoque orientado a la <b>eficiencia operativa</b>, la <b>seguridad de la información</b> y la <b>continuidad de los servicios</b>.',
     'Me caracterizo por ser un profesional proactivo, con capacidad de trabajo en equipo y resolución de problemas en entornos exigentes. Actualmente curso un <b>Máster en Ciberseguridad</b>, consolidando mi transición hacia la defensa y el aseguramiento de infraestructuras críticas.',
   ],
@@ -54,13 +54,33 @@ export const about = {
 
 export const experience = [
   {
+    role: 'Encargado de TI',
+    company: 'SKYNETCOM',
+    place: 'Santiago, Chile',
+    when: 'ene. 2026 – oct. 2026',
+    bullets: [
+      'Responsable integral del área de TI: <b>infraestructura tecnológica</b>, soporte a usuarios y <b>continuidad operativa</b>.',
+      'Supervisión de la infraestructura: administración de <b>redes</b>, <b>servidores</b>, sistemas y dispositivos corporativos.',
+      'Soporte técnico a usuarios y clientes en incidencias de hardware, software y conectividad.',
+      'Implementación de medidas de <b>seguridad informática</b>, respaldos y protección de datos.',
+      'Desarrollo y ajustes de sistemas o herramientas internas según las necesidades del negocio.',
+      'Atención de clientes, levantamiento de requerimientos y apoyo en propuestas comerciales.',
+      'Gestión de proveedores, inventario tecnológico, licencias y documentación de procesos.',
+    ],
+    tags: [
+      { t: 'Gestión de TI', v: 'green' }, { t: 'Infraestructura', v: 'green' }, { t: 'Seguridad', v: 'cyan' },
+      { t: 'Respaldos', v: 'cyan' }, { t: 'Soporte', v: '' }, { t: 'Proveedores y licencias', v: '' },
+      { t: 'Clientes', v: 'violet' },
+    ],
+  },
+  {
     role: 'Ingeniero en Conectividad y Redes',
     company: 'ALDARIS',
     place: 'Santiago, Chile',
     when: 'dic. 2024 – jul. 2025',
     bullets: [
       'Administración de infraestructura de red y entornos virtualizados con <b>VMware</b> y <b>Proxmox</b>.',
-      'Gestión de respaldos con <b>Nakivo</b> y <b>Transporter</b>, asegurando continuidad y recuperación.',
+      'Gestión de respaldos con <b>Nakivo</b> y <b>Synology Active Backup / Transporter</b>, asegurando continuidad y recuperación.',
       'Monitoreo proactivo de servicios y equipos con <b>Zabbix</b>.',
       'Levantamiento y administración de servidores <b>Linux</b> y <b>Windows Server</b>.',
       'Administración de sitios web en <b>WordPress</b> y soporte técnico de <b>nivel 2</b>.',
@@ -145,6 +165,15 @@ export const ciscoBadges = [
   { title: 'CCNP: Core Networking', img: '/img/ccnp-core-networking.png', url: 'https://www.credly.com/badges/e0903876-2f7f-4078-9ead-a9ce028033ee/public_url' },
   { title: 'CCNP: Advanced Routing', img: '/img/ccnp-advanced-routing.png', url: 'https://www.credly.com/badges/5d4ae9ba-10cb-4191-b5b5-34e7d4cadb12/public_url' },
   { title: 'Network Security', img: '/img/network-security.png', url: 'https://www.credly.com/badges/9f105464-2897-419e-a083-8575f595bf06/public_url' },
+];
+
+// Certificaciones profesionales CertiProf (IA)
+// Si tienes el enlace de verificación (Credly / CertiProf), pégalo en `url`.
+export const certiprofBadges = [
+  { title: 'AI Governance Professional Certification', code: 'AIGPC™', img: '/img/certiprof/ai-governance-aigpc.png', url: '' },
+  { title: 'AI Agent Manager Professional Certification', code: 'AIAM™', img: '/img/certiprof/ai-agent-manager-aiam.png', url: '' },
+  { title: 'AI Sales Professional Certification', code: 'AISPC™', img: '/img/certiprof/ai-sales-aispc.png', url: '' },
+  { title: 'Lifelong Learning 2026', code: 'LLL™', img: '/img/certiprof/lifelong-learning-2026.png', url: '' },
 ];
 
 // Certificados de Ciberseguridad (Coursera · U. de los Andes)

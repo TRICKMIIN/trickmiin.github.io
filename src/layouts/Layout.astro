@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { profile } from '../data/site.js';
+import Fx from '../components/Fx.astro';
 
 const {
   title = `${profile.fullName} | Ingeniero en Redes & Ciberseguridad`,
@@ -33,6 +34,7 @@ const {
   <body>
     <div class="bg-fx"></div>
     <div class="bg-grid"></div>
+    <Fx />
     <slot />
   </body>
 </html>

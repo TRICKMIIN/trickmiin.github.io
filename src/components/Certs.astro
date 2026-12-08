@@ -1,13 +1,13 @@
 ---
 import Icon from './Icon.astro';
-import { ciscoBadges, cyberCerts, msLearn } from '../data/site.js';
+import { ciscoBadges, certiprofBadges, cyberCerts, msLearn } from '../data/site.js';
 ---
 <section id="certs">
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="sec-tag">credenciales</p>
       <h2>Certificaciones &amp; insignias</h2>
-      <p>Credenciales verificables en redes (Cisco), ciberseguridad (U. de los Andes) y fundamentos de Azure AI (Microsoft).</p>
+      <p>Credenciales verificables en redes (Cisco), ciberseguridad (U. de los Andes), inteligencia artificial (CertiProf) y fundamentos de Azure AI (Microsoft).</p>
     </div>
 
     <p class="subhead">Cisco · Credly (verificable)</p>
@@ -18,6 +18,20 @@ import { ciscoBadges, cyberCerts, msLearn } from '../data/site.js';
           <div><div class="b-t">{b.title}</div><div class="b-s">Cisco · Credly ✓</div></div>
         </a>
       ))}
+    </div>
+
+    <p class="subhead">Inteligencia Artificial · CertiProf</p>
+    <div class="badge-grid">
+      {certiprofBadges.map((b) => {
+        const Tag = b.url ? 'a' : 'div';
+        const linkAttrs = b.url ? { href: b.url, target: '_blank', rel: 'noopener' } : {};
+        return (
+          <Tag class="badge reveal" {...linkAttrs}>
+            <img src={b.img} alt={b.title} width="60" height="60" loading="lazy" />
+            <div><div class="b-t">{b.title}</div><div class="b-s">CertiProf · {b.code}{b.url ? ' ✓' : ''}</div></div>
+          </Tag>
+        );
+      })}
     </div>
 
     <p class="subhead">Ciberseguridad · Coursera — Universidad de los Andes</p>

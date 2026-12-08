@@ -1,0 +1,175 @@
+---
+// Efectos visuales: red de nodos de fondo, barra de progreso,
+// brillo que sigue al cursor, glitch, nav activa y aparición escalonada.
+---
+<canvas id="netfx" aria-hidden="true"></canvas>
+<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+  /* ---------- Red de nodos (topología de red) ---------- */
+  const canvas = document.getElementById('netfx') as HTMLCanvasElement | null;
+  if (canvas && !reduce) {
+    const ctx = canvas.getContext('2d')!;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0, h = 0;
+    type N = { x: number; y: number; vx: number; vy: number; r: number; c: string };
+    let nodes: N[] = [];
+    const packets: { a: N; b: N; t: number }[] = [];
+    const mouse = { x: -9999, y: -9999 };
+    const colors = ['0,255,156', '53,224,255', '160,107,255'];
+
+    const resize = () => {
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(70, (w * h) / 22000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+        r: Math.random() * 1.6 + 0.8,
+        c: Math.random() < 0.7 ? colors[0] : Math.random() < 0.6 ? colors[1] : colors[2],
+      }));
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+
+    const LINK = 140;
+    let running = true;
+    document.addEventListener('visibilitychange', () => {
+      running = !document.hidden;
+      if (running) requestAnimationFrame(frame);
+    });
+
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+      for (const n of nodes) {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+        // leve atracción al cursor
+        const dx = mouse.x - n.x, dy = mouse.y - n.y, d = Math.hypot(dx, dy);
+        if (d < 180) { n.x += dx * 0.004; n.y += dy * 0.004; }
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) {
+            ctx.strokeStyle = `rgba(0,255,156,${(1 - d / LINK) * 0.16})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            if (packets.length < 6 && Math.random() < 0.0006) packets.push({ a, b, t: 0 });
+          }
+        }
+        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (md < 180) {
+          ctx.strokeStyle = `rgba(53,224,255,${(1 - md / 180) * 0.35})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      for (const n of nodes) {
+        ctx.fillStyle = `rgba(${n.c},.75)`;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+      }
+      // "paquetes" viajando por los enlaces
+      for (let k = packets.length - 1; k >= 0; k--) {
+        const p = packets[k];
+        p.t += 0.012;
+        if (p.t >= 1) { packets.splice(k, 1); continue; }
+        const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
+        ctx.fillStyle = 'rgba(53,224,255,.95)';
+        ctx.shadowColor = 'rgba(53,224,255,.9)'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Barra de progreso de scroll ---------- */
+  const bar = document.getElementById('scrollBar');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Brillo que sigue al cursor (fondo + tarjetas) ---------- */
+  const glow = document.getElementById('cursorGlow');
+  if (finePointer && !reduce && glow) {
+    window.addEventListener('pointermove', (e) => {
+      glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      glow.style.opacity = '1';
+    });
+  }
+  const spotSel = '.badge, .cert, .edu-card, .skill-card, .fact, .stat, .id-card, .ms, .term';
+  document.querySelectorAll<HTMLElement>(spotSel).forEach((el) => {
+    el.classList.add('spot');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+
+  /* ---------- Inclinación 3D suave en insignias ---------- */
+  if (finePointer && !reduce) {
+    document.querySelectorAll<HTMLElement>('.badge, .cert, .id-card').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(700px) rotateX(${-py * 6}deg) rotateY(${px * 6}deg) translateY(-3px)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+
+  /* ---------- Aparición escalonada dentro de cada grilla ---------- */
+  document.querySelectorAll('.badge-grid, .cert-grid, .ms-list, .edu-grid, .stats, .skill-grid').forEach((g) => {
+    Array.from(g.children).forEach((c, i) => {
+      (c as HTMLElement).style.transitionDelay = `${Math.min(i, 8) * 70}ms`;
+      c.addEventListener('transitionend', () => { (c as HTMLElement).style.transitionDelay = ''; }, { once: true });
+    });
+  });
+
+  /* ---------- Glitch en el apellido ---------- */
+  const grad = document.querySelector<HTMLElement>('.hero h1 .grad');
+  if (grad && !reduce) {
+    grad.setAttribute('data-text', grad.textContent || '');
+    grad.classList.add('glitch');
+    const fire = () => {
+      grad.classList.add('on');
+      setTimeout(() => grad.classList.remove('on'), 450);
+    };
+    setTimeout(fire, 900);
+    setInterval(fire, 7000);
+    grad.addEventListener('pointerenter', fire);
+  }
+
+  /* ---------- Sección activa en el menú ---------- */
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#navLinks a'));
+  const map = new Map(links.map((a) => [a.getAttribute('href')?.slice(1), a]));
+  const sio = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.classList.remove('active'));
+        map.get(e.target.id)?.classList.add('active');
+      });
+    },
+    { rootMargin: '-45% 0px -50% 0px' }
+  );
+  map.forEach((_, id) => { const s = id && document.getElementById(id); if (s) sio.observe(s); });
+</script>
